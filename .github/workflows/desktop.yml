@@ -2,17 +2,16 @@
 # Copyright (C) 2026 ferlagod
 # Mis Notas — https://github.com/MisApps-labs/mis_notas_desktop
 
-# Tests en cada cambio e instaladores para los tres sistemas. jpackage no compila de forma
-# cruzada, así que cada instalador se genera en su propio sistema operativo.
-# Al publicar una etiqueta "v*" (p. ej. v1.0.0) los instaladores se adjuntan a una Release.
+# Instaladores para los tres sistemas. jpackage no compila de forma cruzada, así que cada
+# instalador se genera en su propio sistema operativo.
+# Solo se ejecuta al publicar una etiqueta "v*" (p. ej. v1.0.0), que adjunta los instaladores a
+# una Release, o a mano desde la pestaña Actions. Así no se gasta cuota de Actions en cada push.
 
 name: Desktop
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -34,6 +33,7 @@ jobs:
         with:
           name: test-reports
           path: app/build/reports/tests
+          retention-days: 3
 
   package:
     needs: test
@@ -71,6 +71,7 @@ jobs:
             app/build/compose/binaries/main/deb/*.deb
             app/build/compose/binaries/main/rpm/*.rpm
           if-no-files-found: error
+          retention-days: 3
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
