@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-04
+
+### Añadido
+- **AppImage** para cualquier distribución de Linux, **paquete para Arch Linux** (`PKGBUILD` de `mis-notas-bin`, con la suma de comprobación de cada versión) y versión portátil en `.tar.gz`. Todos llevan su propio Java, como los `.deb` y `.rpm`.
+
 ## [1.2.0] - 2026-12-04
 
 ### Añadido

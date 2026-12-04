@@ -60,6 +60,9 @@ Descarga el instalador de tu sistema desde la página de [Releases](https://gith
 | **macOS** | `.dmg` (`-arm64` para Apple Silicon, `-x64` para Intel) | Arrastra *Mis Notas* a Aplicaciones. Mientras la app no esté firmada por Apple, la primera vez ábrela con **clic derecho → Abrir**. |
 | **Linux** (Debian, Ubuntu…) | `.deb` | `sudo apt install ./mis-notas_*.deb` |
 | **Linux** (Fedora, openSUSE…) | `.rpm` | `sudo dnf install ./mis-notas-*.rpm` |
+| **Linux** (cualquier distribución) | `.AppImage` | `chmod +x Mis_Notas-*.AppImage` y ábrela. |
+| **Arch Linux** (y Manjaro, EndeavourOS…) | `PKGBUILD` | Descárgalo en una carpeta vacía y ejecuta `makepkg -si`. |
+| **Linux** (portátil) | `.tar.gz` | Descomprímelo donde quieras y ejecuta `mis-notas/mis-notas`. |
 
 Los instaladores incluyen su propio Java: no hace falta instalar nada más.
 
@@ -120,7 +123,7 @@ cd mis_notas_desktop
 ./gradlew packageDistributionForCurrentOS    # instalador de tu sistema
 ```
 
-Los instaladores se generan en `app/build/compose/binaries/main/`. Cada sistema solo puede generar los suyos (`.dmg` en macOS, `.msi`/`.exe` en Windows, `.deb`/`.rpm` en Linux); el flujo de GitHub Actions [`desktop.yml`](.github/workflows/desktop.yml) los genera todos y, al subir una etiqueta `v*`, los adjunta a un borrador de *release*.
+Los instaladores se generan en `app/build/compose/binaries/main/`. Cada sistema solo puede generar los suyos (`.dmg` en macOS, `.msi`/`.exe` en Windows, `.deb`/`.rpm` en Linux, más AppImage, `.tar.gz` y `PKGBUILD` con `./gradlew createDistributable && tools/linux-portable.sh <appimagetool>`); el flujo de GitHub Actions [`desktop.yml`](.github/workflows/desktop.yml) los genera todos y, al subir una etiqueta `v*`, los adjunta a un borrador de *release*.
 
 ## Estructura del proyecto
 

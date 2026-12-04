@@ -48,7 +48,7 @@ jobs:
           - os: windows-latest
             task: packageMsi packageExe
           - os: ubuntu-latest
-            task: packageDeb packageRpm
+            task: packageDeb packageRpm createDistributable
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +61,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
       - run: ./gradlew ${{ matrix.task }} --console=plain
         shell: bash
+      # AppImage, tarball portátil y PKGBUILD de Arch (a partir de createDistributable).
+      - if: runner.os == 'Linux'
+        name: AppImage, tar.gz y PKGBUILD
+        run: |
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  /tmp/appimagetool" | sha256sum -c -
+          chmod +x /tmp/appimagetool
+          tools/linux-portable.sh /tmp/appimagetool
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.os }}
@@ -70,6 +78,7 @@ jobs:
             app/build/compose/binaries/main/exe/*.exe
             app/build/compose/binaries/main/deb/*.deb
             app/build/compose/binaries/main/rpm/*.rpm
+            app/build/compose/binaries/main/portable/*
           if-no-files-found: error
           retention-days: 3
 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mis Notas
+GenericName=Notes
+Comment=Notas en Markdown con carpetas, cifrado de extremo a extremo y sincronización con Nextcloud
+Exec=mis-notas
+Icon=mis-notas
+Terminal=false
+Categories=Office;Utility;
+Keywords=notes;markdown;nextcloud;notas;

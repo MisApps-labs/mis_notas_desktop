@@ -1,0 +1,27 @@
+# Maintainer: ferlagod
+# Paquete de Arch Linux (AUR: mis-notas-bin). Lo genera tools/linux-portable.sh en cada versión,
+# con la suma del tarball publicado; el PKGBUILD listo se adjunta a cada Release.
+pkgname=mis-notas-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Notas en Markdown con carpetas, cifrado de extremo a extremo y sincronización con Nextcloud"
+arch=('x86_64')
+url="https://github.com/MisApps-labs/mis_notas_desktop"
+license=('GPL-3.0-or-later')
+# Java va incluido; estas son las bibliotecas del sistema que usa la interfaz.
+depends=('glibc' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst' 'fontconfig' 'freetype2')
+optdepends=('gnome-keyring: llavero del sistema (Secret Service) para guardar la clave; también vale KWallet')
+provides=('mis-notas')
+conflicts=('mis-notas')
+options=('!strip' '!debug')
+source=("mis-notas-$pkgver-linux-x64.tar.gz::$url/releases/download/v$pkgver/mis-notas-$pkgver-linux-x64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    install -d "$pkgdir/opt"
+    cp -a mis-notas "$pkgdir/opt/mis-notas"
+    install -d "$pkgdir/usr/bin"
+    ln -s /opt/mis-notas/mis-notas "$pkgdir/usr/bin/mis-notas"
+    install -Dm644 mis-notas/share/applications/mis-notas.desktop "$pkgdir/usr/share/applications/mis-notas.desktop"
+    install -Dm644 mis-notas/share/icons/hicolor/512x512/apps/mis-notas.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/mis-notas.png"
+}
