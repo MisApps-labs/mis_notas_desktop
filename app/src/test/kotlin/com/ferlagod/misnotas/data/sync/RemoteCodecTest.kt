@@ -41,6 +41,14 @@ class RemoteCodecTest {
     }
 
     @Test
+    fun archivedAndLockedRoundTrip() {
+        // Campos opcionales de Mis Notas para Android: no se pierden al pasar por el escritorio.
+        val flagged = note.copy(isArchived = true, isLocked = true)
+        val record = RemoteCodec.decodeNote(RemoteCodec.encodeNote(flagged, key), note.id, key) as RemoteRecord.Live
+        assertEquals(flagged.copy(syncStatus = SyncStatus.SYNCED), record.entity)
+    }
+
+    @Test
     fun noteFileHidesAllMetadata() {
         val raw = RemoteCodec.encodeNote(note, key)
         listOf("Secreto", "folder-1", "BLUE", "1729999999000", "isPinned", "tarea").forEach {

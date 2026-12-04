@@ -330,4 +330,28 @@
     <string name="err_bad_recovery">Cette clé de récupération n’est pas valide pour ce compte</string>
     <string name="err_keyinfo_downgraded">Le serveur a une configuration de chiffrement plus ancienne que cet appareil. La synchronisation est suspendue pour protéger vos notes.</string>
     <string name="err_vault_concurrent">Un autre appareil a modifié le chiffrement en même temps. Réessayez.</string>
+    <string name="archive">Archives</string>
+    <string name="archive_action">Archiver</string>
+    <string name="unarchive_action">Désarchiver</string>
+    <string name="no_archived_title">Aucune note archivée</string>
+    <string name="no_archived_message">Archivez les notes que vous voulez garder sans les voir.</string>
+    <plurals name="notes_archived">
+        <item quantity="one">%d note archivée</item>
+        <item quantity="other">%d notes archivées</item>
+        <item quantity="many">%d notes archivées</item>
+    </plurals>
+    <plurals name="notes_unarchived">
+        <item quantity="one">%d note sortie des archives</item>
+        <item quantity="other">%d notes sorties des archives</item>
+        <item quantity="many">%d notes sorties des archives</item>
+    </plurals>
+    <string name="lock_note">Verrouiller la note</string>
+    <string name="unlock_note">Retirer le verrou</string>
+    <string name="note_locked_title">Note verrouillée</string>
+    <string name="note_locked_done">Note verrouillée</string>
+    <string name="note_unlocked_done">Verrou retiré</string>
+    <string name="note_locked_message_desktop">Saisissez le mot de passe de verrouillage de l’app pour la voir.</string>
+    <string name="note_locked_no_password">Elle a été verrouillée sur un autre appareil. Pour la protéger ici aussi, activez le verrouillage de l’app avec un mot de passe dans les Réglages.</string>
+    <string name="note_locked_password">Mot de passe</string>
+    <string name="note_locked_wrong">Mot de passe incorrect</string>
 </resources>

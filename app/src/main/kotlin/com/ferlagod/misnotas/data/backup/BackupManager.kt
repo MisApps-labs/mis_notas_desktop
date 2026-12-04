@@ -116,7 +116,7 @@ class BackupManager {
                 }
 
                 zip.putNextEntry(ZipEntry(path).apply { time = note.updatedAt })
-                zip.write(MarkdownFile.write(note.title, body, note.isPinned, note.color, note.updatedAt).toByteArray(Charsets.UTF_8))
+                zip.write(MarkdownFile.write(note.title, body, note.isPinned, note.color, note.updatedAt, note.isArchived, note.isLocked).toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
             }
         }
@@ -272,6 +272,8 @@ class BackupManager {
                     title = parsed.title.trim(),
                     content = parsed.content,
                     isPinned = parsed.isPinned,
+                    isArchived = parsed.isArchived,
+                    isLocked = parsed.isLocked,
                     color = NoteColor.fromKey(parsed.color).key,
                     updatedAt = parsed.updatedAt ?: System.currentTimeMillis(),
                     syncStatus = SyncStatus.PENDING_UPLOAD

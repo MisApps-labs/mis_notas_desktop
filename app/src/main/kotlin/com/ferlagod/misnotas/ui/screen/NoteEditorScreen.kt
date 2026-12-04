@@ -51,6 +51,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Unarchive
+import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.Redo
@@ -272,6 +276,10 @@ fun NoteEditorScreen(
     onBack: () -> Unit,
     onSaveNote: (id: String, title: String, content: String, folderId: String?, color: NoteColor, isPinned: Boolean, sync: Boolean, closing: Boolean) -> Unit,
     onDeleteNote: (String) -> Unit,
+    /** Archiva o desarchiva la nota. */
+    onSetArchived: (id: String, archived: Boolean) -> Unit = { _, _ -> },
+    /** Bloquea o desbloquea la nota. */
+    onSetLocked: (id: String, locked: Boolean) -> Unit = { _, _ -> },
     onDuplicateNote: suspend (String) -> String?,
     onOpenNote: (String) -> Unit,
     onAddImage: suspend (File) -> String,
@@ -709,6 +717,28 @@ fun NoteEditorScreen(
                                         coroutineScope.launch {
                                             onDuplicateNote(stableId)?.let(onOpenNote)
                                         }
+                                    }
+                                )
+                                val locked = liveNote?.isLocked ?: existingNote?.isLocked ?: false
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (locked) R.string.unlock_note else R.string.lock_note)) },
+                                    leadingIcon = { Icon(if (locked) Icons.Rounded.LockOpen else Icons.Rounded.Lock, contentDescription = null) },
+                                    onClick = {
+                                        showMenu = false
+                                        persistChanges(sync = false)
+                                        onSetLocked(stableId, !locked)
+                                    }
+                                )
+                                val archived = liveNote?.isArchived ?: existingNote?.isArchived ?: false
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (archived) R.string.unarchive_action else R.string.archive_action)) },
+                                    leadingIcon = { Icon(if (archived) Icons.Rounded.Unarchive else Icons.Rounded.Archive, contentDescription = null) },
+                                    onClick = {
+                                        showMenu = false
+                                        persistChanges(sync = false)
+                                        onSetArchived(stableId, !archived)
+                                        // Al archivar, la nota sale de la vista actual: se cierra.
+                                        if (!archived) close()
                                     }
                                 )
                                 HorizontalDivider()

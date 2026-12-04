@@ -37,6 +37,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Unarchive
+import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -140,6 +143,7 @@ class NotesActions(
     val onSearchQueryChange: (String) -> Unit,
     val onToggleLayout: () -> Unit,
     val onSortOrderChange: (SortOrder) -> Unit,
+    val onSetArchived: (Collection<String>, Boolean) -> Unit = { _, _ -> },
     val onBack: () -> Unit,
     val onOpenNote: (noteId: String?) -> Unit,
     val onTogglePin: (NoteEntity) -> Unit,
@@ -197,6 +201,7 @@ fun NotesScreen(
         is NotesFilter.All -> stringResource(R.string.all_notes)
         is NotesFilter.Pinned -> stringResource(R.string.pinned)
         is NotesFilter.Trash -> stringResource(R.string.trash)
+        is NotesFilter.Archive -> stringResource(R.string.archive)
         // El nombre se toma de la carpeta actual por si se ha renombrado o sincronizado.
         is NotesFilter.Folder -> foldersMap[currentFilter.folderId]?.name ?: currentFilter.folderName
     }
@@ -238,6 +243,11 @@ fun NotesScreen(
                             },
                             onColor = { showColorDialog = true },
                             onMove = { showMoveDialog = true },
+                            isArchiveView = currentFilter is NotesFilter.Archive,
+                            onArchive = { archived ->
+                                actions.onSetArchived(selectedIds, archived)
+                                selectedIds = emptySet()
+                            },
                             onTrash = {
                                 actions.onTrash(selectedIds)
                                 selectedIds = emptySet()
@@ -356,6 +366,11 @@ fun NotesScreen(
                     isTrashView -> EmptyState(
                         icon = Icons.Rounded.DeleteOutline,
                         title = stringResource(R.string.trash_empty)
+                    )
+                    currentFilter is NotesFilter.Archive -> EmptyState(
+                        icon = Icons.Rounded.Archive,
+                        title = stringResource(R.string.no_archived_title),
+                        message = stringResource(R.string.no_archived_message)
                     )
                     currentFilter is NotesFilter.Pinned -> EmptyState(
                         icon = Icons.Rounded.PushPin,
@@ -531,7 +546,9 @@ private fun SelectionBar(
     onMove: () -> Unit,
     onTrash: () -> Unit,
     onRestore: () -> Unit,
-    onDeleteForever: () -> Unit
+    onDeleteForever: () -> Unit,
+    isArchiveView: Boolean = false,
+    onArchive: (Boolean) -> Unit = {}
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) {
@@ -567,6 +584,12 @@ private fun SelectionBar(
             }
             IconButton(onClick = onMove) {
                 Icon(Icons.AutoMirrored.Rounded.DriveFileMove, contentDescription = stringResource(R.string.move_to_folder))
+            }
+            IconButton(onClick = { onArchive(!isArchiveView) }) {
+                Icon(
+                    if (isArchiveView) Icons.Rounded.Unarchive else Icons.Rounded.Archive,
+                    contentDescription = stringResource(if (isArchiveView) R.string.unarchive_action else R.string.archive_action)
+                )
             }
             IconButton(onClick = onTrash) {
                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.move_to_trash), tint = AccentRed)
@@ -815,7 +838,9 @@ fun NoteCard(
     var showCardMenu by remember { mutableStateOf(false) }
 
     val formattedDate = remember(note.updatedAt) { formatNoteDate(note.updatedAt) }
-    val (tasksDone, tasksTotal) = remember(note.content) { taskProgress(note.content) }
+    // De una nota bloqueada solo se ve el título.
+    val cardContent = if (note.isLocked) "" else note.content
+    val (tasksDone, tasksTotal) = remember(cardContent) { taskProgress(cardContent) }
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -911,9 +936,9 @@ fun NoteCard(
             }
 
             // Miniatura de la primera imagen
-            val firstImage = remember(note.content) {
-                AttachmentStore.firstReferencedId(note.content)?.let { AttachmentStore.fileFor(it) }
-                    ?: extractFirstDataUri(note.content)
+            val firstImage = remember(cardContent) {
+                AttachmentStore.firstReferencedId(cardContent)?.let { AttachmentStore.fileFor(it) }
+                    ?: extractFirstDataUri(cardContent)
             }
             if (firstImage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -928,7 +953,16 @@ fun NoteCard(
                 )
             }
 
-            val preview = remember(note.content) { markdownPreview(note.content).trim() }
+            if (note.isLocked) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.note_locked_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            val preview = remember(cardContent) { markdownPreview(cardContent).trim() }
             if (preview.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -939,7 +973,7 @@ fun NoteCard(
                     overflow = TextOverflow.Ellipsis,
                     lineHeight = 20.sp
                 )
-            } else if (note.title.isBlank() && firstImage == null) {
+            } else if (note.title.isBlank() && firstImage == null && !note.isLocked) {
                 Text(
                     text = stringResource(R.string.empty_note),
                     style = MaterialTheme.typography.bodyMedium,

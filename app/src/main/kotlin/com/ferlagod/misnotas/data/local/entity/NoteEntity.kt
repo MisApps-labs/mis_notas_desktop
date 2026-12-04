@@ -70,5 +70,13 @@ data class NoteEntity(
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
 
     @ColumnInfo(name = "remoteEtag")
-    val remoteEtag: String? = null
+    val remoteEtag: String? = null,
+
+    /** Archivada: fuera de las listas habituales, pero se conserva y se sincroniza. */
+    @ColumnInfo(name = "isArchived", defaultValue = "0")
+    val isArchived: Boolean = false,
+
+    /** Bloqueada: no enseña su contenido en listas ni búsquedas y pide desbloqueo para abrirse. */
+    @ColumnInfo(name = "isLocked", defaultValue = "0")
+    val isLocked: Boolean = false
 )

@@ -317,4 +317,26 @@
     <string name="err_bad_recovery">Dieser Wiederherstellungsschlüssel gilt nicht für dieses Konto</string>
     <string name="err_keyinfo_downgraded">Der Server hat eine ältere Verschlüsselung als dieses Gerät. Die Synchronisierung ist zum Schutz deiner Notizen angehalten.</string>
     <string name="err_vault_concurrent">Ein anderes Gerät hat die Verschlüsselung gleichzeitig geändert. Versuche es erneut.</string>
+    <string name="archive">Archiv</string>
+    <string name="archive_action">Archivieren</string>
+    <string name="unarchive_action">Aus dem Archiv holen</string>
+    <string name="no_archived_title">Keine archivierten Notizen</string>
+    <string name="no_archived_message">Archiviere Notizen, die du behalten, aber nicht sehen willst.</string>
+    <plurals name="notes_archived">
+        <item quantity="one">%d Notiz archiviert</item>
+        <item quantity="other">%d Notizen archiviert</item>
+    </plurals>
+    <plurals name="notes_unarchived">
+        <item quantity="one">%d Notiz aus dem Archiv geholt</item>
+        <item quantity="other">%d Notizen aus dem Archiv geholt</item>
+    </plurals>
+    <string name="lock_note">Notiz sperren</string>
+    <string name="unlock_note">Sperre entfernen</string>
+    <string name="note_locked_title">Gesperrte Notiz</string>
+    <string name="note_locked_done">Notiz gesperrt</string>
+    <string name="note_unlocked_done">Sperre entfernt</string>
+    <string name="note_locked_message_desktop">Gib das Sperrpasswort der App ein, um sie zu sehen.</string>
+    <string name="note_locked_no_password">Sie wurde auf einem anderen Gerät gesperrt. Um sie auch hier zu schützen, aktiviere in den Einstellungen die App-Sperre mit Passwort.</string>
+    <string name="note_locked_password">Passwort</string>
+    <string name="note_locked_wrong">Falsches Passwort</string>
 </resources>

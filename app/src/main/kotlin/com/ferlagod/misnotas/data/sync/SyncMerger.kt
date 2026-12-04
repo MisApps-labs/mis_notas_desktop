@@ -193,6 +193,8 @@ object SyncMerger {
             a.folderId == b.folderId &&
             a.color == b.color &&
             a.isPinned == b.isPinned &&
+            a.isArchived == b.isArchived &&
+            a.isLocked == b.isLocked &&
             a.isDeleted == b.isDeleted
 
     /** Atajo de [conflictCopy] con el sufijo y el título ya traducidos. */

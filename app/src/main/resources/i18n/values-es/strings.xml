@@ -330,4 +330,28 @@
     <string name="err_bad_recovery">Esa clave de recuperación no es válida para esta cuenta</string>
     <string name="err_keyinfo_downgraded">El servidor tiene una configuración de cifrado más antigua que este dispositivo. La sincronización se ha detenido para proteger tus notas.</string>
     <string name="err_vault_concurrent">Otro dispositivo ha cambiado el cifrado a la vez. Inténtalo de nuevo.</string>
+    <string name="archive">Archivo</string>
+    <string name="archive_action">Archivar</string>
+    <string name="unarchive_action">Desarchivar</string>
+    <string name="no_archived_title">No hay notas archivadas</string>
+    <string name="no_archived_message">Archiva las notas que quieras quitar de la vista sin borrarlas.</string>
+    <plurals name="notes_archived">
+        <item quantity="one">%d nota archivada</item>
+        <item quantity="other">%d notas archivadas</item>
+        <item quantity="many">%d notas archivadas</item>
+    </plurals>
+    <plurals name="notes_unarchived">
+        <item quantity="one">%d nota sacada del archivo</item>
+        <item quantity="other">%d notas sacadas del archivo</item>
+        <item quantity="many">%d notas sacadas del archivo</item>
+    </plurals>
+    <string name="lock_note">Bloquear nota</string>
+    <string name="unlock_note">Quitar bloqueo</string>
+    <string name="note_locked_title">Nota bloqueada</string>
+    <string name="note_locked_done">Nota bloqueada</string>
+    <string name="note_unlocked_done">Bloqueo quitado</string>
+    <string name="note_locked_message_desktop">Escribe la contraseña de bloqueo de la app para verla.</string>
+    <string name="note_locked_no_password">Se bloqueó en otro dispositivo. Para protegerla también aquí, activa el bloqueo de la app con contraseña en Ajustes.</string>
+    <string name="note_locked_password">Contraseña</string>
+    <string name="note_locked_wrong">Contraseña incorrecta</string>
 </resources>

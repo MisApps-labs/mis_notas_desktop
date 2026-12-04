@@ -15,6 +15,8 @@ data class ParsedMarkdownNote(
     val content: String,
     /** `pinned: true` en la cabecera. */
     val isPinned: Boolean = false,
+    val isArchived: Boolean = false,
+    val isLocked: Boolean = false,
     /** Clave del color en mayúsculas, o `null` si no viene. */
     val color: String? = null,
     /** Fecha `updated` en milisegundos, o `null` si falta o no es válida. */
@@ -45,10 +47,12 @@ object MarkdownFile {
      * Genera el fichero `.md` de una nota: cabecera con los metadatos y después el contenido.
      * `pinned` y `color` solo se escriben si no tienen el valor por defecto.
      */
-    fun write(title: String, content: String, isPinned: Boolean, color: String, updatedAt: Long): String = buildString {
+    fun write(title: String, content: String, isPinned: Boolean, color: String, updatedAt: Long, isArchived: Boolean = false, isLocked: Boolean = false): String = buildString {
         append("---\n")
         append("title: ").append(quote(title)).append('\n')
         if (isPinned) append("pinned: true\n")
+        if (isArchived) append("archived: true\n")
+        if (isLocked) append("locked: true\n")
         if (color != "DEFAULT") append("color: ").append(color).append('\n')
         append("updated: ").append(Instant.ofEpochMilli(updatedAt)).append('\n')
         append("---\n\n")
@@ -79,6 +83,8 @@ object MarkdownFile {
             title = fields["title"]?.let(::unquote)?.takeIf { it.isNotBlank() } ?: fallbackTitle,
             content = body,
             isPinned = fields["pinned"].equals("true", ignoreCase = true),
+            isArchived = fields["archived"].equals("true", ignoreCase = true),
+            isLocked = fields["locked"].equals("true", ignoreCase = true),
             color = fields["color"]?.let(::unquote)?.uppercase()?.takeIf { it.isNotBlank() },
             updatedAt = fields["updated"]?.let(::unquote)?.let { parseInstant(it) }
         )

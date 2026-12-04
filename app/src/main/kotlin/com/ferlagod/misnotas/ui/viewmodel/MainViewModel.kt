@@ -66,6 +66,8 @@ sealed interface NotesFilter {
     data object Pinned : NotesFilter
     /** La papelera. */
     data object Trash : NotesFilter
+    /** Notas archivadas. */
+    data object Archive : NotesFilter
     /** Las notas de una carpeta (sin las de sus subcarpetas). */
     data class Folder(val folderId: String, val folderName: String) : NotesFilter
 }
@@ -195,7 +197,8 @@ class MainViewModel : ViewModel() {
 
     /** Índice de búsqueda (texto normalizado sin acentos), recalculado solo cuando cambian las notas. */
     private val searchIndex = combine(allActiveNotes, trashNotes) { active, trash ->
-        (active + trash).associate { it.id to TextSearch.normalize(it.title + "\n" + it.content) }
+        // De una nota bloqueada solo se busca en el título: el resultado no debe delatar el contenido.
+        (active + trash).associate { it.id to TextSearch.normalize(if (it.isLocked) it.title else it.title + "\n" + it.content) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     /**
@@ -209,15 +212,17 @@ class MainViewModel : ViewModel() {
         settings.map { it.sortOrder }.distinctUntilChanged(),
         searchIndex
     ) { (activeNotes, trashList), filter, query, sortOrder, index ->
+        val visible = activeNotes.filter { !it.isArchived }
         val filtered = when (filter) {
-            is NotesFilter.All -> activeNotes
-            is NotesFilter.Pinned -> activeNotes.filter { it.isPinned }
+            is NotesFilter.All -> visible
+            is NotesFilter.Pinned -> visible.filter { it.isPinned }
             is NotesFilter.Trash -> trashList
-            is NotesFilter.Folder -> activeNotes.filter { it.folderId == filter.folderId }
+            is NotesFilter.Archive -> activeNotes.filter { it.isArchived }
+            is NotesFilter.Folder -> visible.filter { it.folderId == filter.folderId }
         }
         val terms = TextSearch.terms(query)
         val matching = if (terms.isEmpty()) filtered else filtered.filter { note ->
-            val haystack = index[note.id] ?: TextSearch.normalize(note.title + "\n" + note.content)
+            val haystack = index[note.id] ?: TextSearch.normalize(if (note.isLocked) note.title else note.title + "\n" + note.content)
             terms.all { haystack.contains(it) }
         }
         if (filter is NotesFilter.Trash) matching.sortedByDescending { it.updatedAt }
@@ -225,12 +230,20 @@ class MainViewModel : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Número de notas fuera de la papelera. */
-    val totalActiveNotesCount = allActiveNotes.map { it.size }
+    val totalActiveNotesCount = allActiveNotes.map { notes -> notes.count { !it.isArchived } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     /** Número de notas fijadas. */
-    val pinnedNotesCount = allActiveNotes.map { notes -> notes.count { it.isPinned } }
+    val pinnedNotesCount = allActiveNotes.map { notes -> notes.count { it.isPinned && !it.isArchived } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    /** Número de notas archivadas. */
+    val archivedNotesCount = allActiveNotes.map { notes -> notes.count { it.isArchived } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    /** Notas activas sin las archivadas (recuentos por carpeta del inicio). */
+    val visibleNotes = allActiveNotes.map { notes -> notes.filter { !it.isArchived } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Número de notas en la papelera. */
     val trashNotesCount = trashNotes.map { it.size }
@@ -834,6 +847,20 @@ class MainViewModel : ViewModel() {
     fun setNotesPinned(ids: Collection<String>, pinned: Boolean) = bulkUpdate { noteDao.setPinnedMany(ids.toList(), pinned) }
 
     /** Cambia el color de varias notas. */
+    /** Archiva o desarchiva notas (con aviso). */
+    fun setNotesArchived(ids: Collection<String>, archived: Boolean) {
+        if (ids.isEmpty()) return
+        bulkUpdate { noteDao.setArchived(ids.toList(), archived) }
+        _events.trySend(UiEvent.Message(quantity(if (archived) R.plurals.notes_archived else R.plurals.notes_unarchived, ids.size)))
+    }
+
+    /** Bloquea o desbloquea notas. */
+    fun setNotesLocked(ids: Collection<String>, locked: Boolean) {
+        if (ids.isEmpty()) return
+        bulkUpdate { noteDao.setLocked(ids.toList(), locked) }
+        _events.trySend(UiEvent.Message(text(if (locked) R.string.note_locked_done else R.string.note_unlocked_done)))
+    }
+
     fun setNotesColor(ids: Collection<String>, color: NoteColor) = bulkUpdate { noteDao.setColor(ids.toList(), color.key) }
 
     /** Mueve varias notas a una carpeta (`null` = sin carpeta). */

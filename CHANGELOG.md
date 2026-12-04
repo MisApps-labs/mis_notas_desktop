@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-04
+
+### Añadido
+- Notas **archivadas** y **bloqueadas** de Mis Notas para Android: se conservan al sincronizar y al editarlas aquí (antes se perdía ese estado). Las archivadas salen de las listas y los recuentos y tienen su vista «Archivo» en el inicio; se archivan desde el menú de la nota o la selección múltiple.
+- Las notas bloqueadas solo enseñan su título en las listas, no se buscan por su contenido y para abrirlas se pide la contraseña del bloqueo de la app (si no está activado, se avisa y basta con confirmar). Se bloquean y desbloquean desde el menú de la nota.
+- Las copias de seguridad en Markdown guardan `archived: true` y `locked: true`.
+
 ## [1.1.0] - 2026-11-24
 
 ### Añadido

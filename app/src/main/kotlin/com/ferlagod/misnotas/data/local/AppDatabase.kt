@@ -10,6 +10,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
+import androidx.sqlite.execSQL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.ferlagod.misnotas.data.local.converter.Converters
 import com.ferlagod.misnotas.data.local.dao.AttachmentDao
@@ -35,7 +36,7 @@ import java.io.File
         AttachmentEntity::class,
         RemoteTombstoneEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -61,12 +62,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v2 -> v3: notas archivadas y bloqueadas (como en Mis Notas para Android). */
+        val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                connection.execSQL("ALTER TABLE `notes` ADD COLUMN `isArchived` INTEGER NOT NULL DEFAULT 0")
+                connection.execSQL("ALTER TABLE `notes` ADD COLUMN `isLocked` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         /** Abre (o crea) una base de datos en [file]; los tests la usan con un fichero temporal. */
         fun build(file: File): AppDatabase {
             file.parentFile?.mkdirs()
             return Room.databaseBuilder<AppDatabase>(name = file.absolutePath)
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
+                .addMigrations(MIGRATION_2_3)
                 .build()
         }
     }

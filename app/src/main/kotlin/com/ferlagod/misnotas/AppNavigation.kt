@@ -11,6 +11,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import com.ferlagod.misnotas.util.AppLock
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -103,6 +112,8 @@ internal fun AppNavigationHost(
     val allActiveNotes by viewModel.allActiveNotes.collectAsStateWithLifecycle()
     val totalCount by viewModel.totalActiveNotesCount.collectAsStateWithLifecycle()
     val pinnedCount by viewModel.pinnedNotesCount.collectAsStateWithLifecycle()
+    val archivedCount by viewModel.archivedNotesCount.collectAsStateWithLifecycle()
+    val visibleNotes by viewModel.visibleNotes.collectAsStateWithLifecycle()
     val trashNotesCount by viewModel.trashNotesCount.collectAsStateWithLifecycle()
     val foldersMap by viewModel.foldersMap.collectAsStateWithLifecycle()
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()
@@ -194,9 +205,10 @@ internal fun AppNavigationHost(
             FoldersScreen(
                 isConfigured = isConfigured,
                 folders = folders,
-                notes = allActiveNotes,
+                notes = visibleNotes,
                 totalNotesCount = totalCount,
                 pinnedNotesCount = pinnedCount,
+                archivedNotesCount = archivedCount,
                 trashNotesCount = trashNotesCount,
                 syncState = syncState,
                 snackbarHostState = snackbarHostState,
@@ -310,6 +322,7 @@ internal fun AppNavigationHost(
                                 onSearchQueryChange = viewModel::setSearchQuery,
                                 onToggleLayout = viewModel::toggleLayoutMode,
                                 onSortOrderChange = viewModel::setSortOrder,
+                                onSetArchived = viewModel::setNotesArchived,
                                 onBack = { navController.popBackStack() },
                                 onOpenNote = { noteId ->
                                     if (twoPane) {
@@ -448,6 +461,13 @@ private fun EditorHost(
     val liveNoteFlow = remember(noteId) { noteId?.let(viewModel::observeNote) ?: kotlinx.coroutines.flow.flowOf(null) }
     val liveNote by liveNoteFlow.collectAsState(initial = null)
 
+    // Nota bloqueada: se pide desbloquearla antes de enseñarla.
+    var noteUnlocked by remember(noteId) { mutableStateOf(false) }
+    if (!isNewNote && (liveNote ?: existingNote)?.isLocked == true && !noteUnlocked) {
+        LockedNoteScreen(onUnlocked = { noteUnlocked = true }, onBack = onClose)
+        return
+    }
+
     NoteEditorScreen(
         noteId = noteId,
         isNewNote = isNewNote,
@@ -464,8 +484,68 @@ private fun EditorHost(
             viewModel.saveNote(id, title, content, folder, color, isPinned, sync, closing)
         },
         onDeleteNote = viewModel::deleteNote,
+        onSetArchived = { id, archived -> viewModel.setNotesArchived(listOf(id), archived) },
+        onSetLocked = { id, locked ->
+            // Quien bloquea la nota ya está dentro: no se le vuelve a pedir el desbloqueo.
+            noteUnlocked = true
+            viewModel.setNotesLocked(listOf(id), locked)
+        },
         onDuplicateNote = viewModel::duplicateNote,
         onOpenNote = onOpenNote,
         onAddImage = viewModel::addImageAttachment
     )
+}
+
+/**
+ * Pantalla de una nota bloqueada mientras no se desbloquea. En el escritorio se usa la contraseña
+ * del bloqueo de la app; sin ella no hay con qué comprobar, así que basta con confirmar.
+ */
+@Composable
+private fun LockedNoteScreen(onUnlocked: () -> Unit, onBack: () -> Unit) {
+    val hasPassword = remember { AppLock.isAvailable() }
+    var password by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    fun submit() {
+        if (!hasPassword || AppLock.verify(password)) onUnlocked() else { error = true; password = "" }
+    }
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+    ) {
+        Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(stringResource(R.string.note_locked_title), style = MaterialTheme.typography.headlineSmall)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            stringResource(if (hasPassword) R.string.note_locked_message_desktop else R.string.note_locked_no_password),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.widthIn(max = 420.dp)
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        if (hasPassword) {
+            androidx.compose.material3.OutlinedTextField(
+                value = password,
+                onValueChange = { password = it; error = false },
+                singleLine = true,
+                isError = error,
+                label = { Text(stringResource(R.string.note_locked_password)) },
+                supportingText = if (error) { { Text(stringResource(R.string.note_locked_wrong)) } } else null,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.widthIn(max = 320.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        androidx.compose.material3.Button(onClick = { submit() }, enabled = !hasPassword || password.isNotEmpty()) {
+            Text(stringResource(R.string.unlock))
+        }
+        androidx.compose.material3.TextButton(onClick = onBack) { Text(stringResource(R.string.cd_back)) }
+    }
 }

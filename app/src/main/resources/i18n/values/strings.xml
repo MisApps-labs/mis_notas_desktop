@@ -318,4 +318,26 @@
     <string name="err_bad_recovery">That recovery key isn’t valid for this account</string>
     <string name="err_keyinfo_downgraded">The server has an older encryption setup than this device. Sync is paused to protect your notes.</string>
     <string name="err_vault_concurrent">Another device changed the encryption at the same time. Try again.</string>
+    <string name="archive">Archive</string>
+    <string name="archive_action">Archive</string>
+    <string name="unarchive_action">Unarchive</string>
+    <string name="no_archived_title">Nothing archived</string>
+    <string name="no_archived_message">Archive notes you want to keep out of sight without deleting them.</string>
+    <plurals name="notes_archived">
+        <item quantity="one">%d note archived</item>
+        <item quantity="other">%d notes archived</item>
+    </plurals>
+    <plurals name="notes_unarchived">
+        <item quantity="one">%d note restored from the archive</item>
+        <item quantity="other">%d notes restored from the archive</item>
+    </plurals>
+    <string name="lock_note">Lock note</string>
+    <string name="unlock_note">Remove lock</string>
+    <string name="note_locked_title">Locked note</string>
+    <string name="note_locked_done">Note locked</string>
+    <string name="note_unlocked_done">Lock removed</string>
+    <string name="note_locked_message_desktop">Enter the app lock password to see it.</string>
+    <string name="note_locked_no_password">It was locked on another device. To protect it here too, turn on the app lock with a password in Settings.</string>
+    <string name="note_locked_password">Password</string>
+    <string name="note_locked_wrong">Wrong password</string>
 </resources>

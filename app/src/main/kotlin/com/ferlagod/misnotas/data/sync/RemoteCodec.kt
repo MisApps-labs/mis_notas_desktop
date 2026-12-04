@@ -75,6 +75,9 @@ object RemoteCodec {
             put("color", note.color)
             put("updatedAt", note.updatedAt)
             put("isTrashed", note.isDeleted)
+            // Campos opcionales: los clientes que no los conocen los ignoran.
+            if (note.isArchived) put("isArchived", true)
+            if (note.isLocked) put("isLocked", true)
         }
         return seal(TYPE_NOTE, note.id, payload, ring, rev)
     }
@@ -99,6 +102,8 @@ object RemoteCodec {
                 color = payload.optString("color", "DEFAULT"),
                 updatedAt = payload.optLong("updatedAt", 0L),
                 isDeleted = payload.optBoolean("isTrashed", false),
+                isArchived = payload.optBoolean("isArchived", false),
+                isLocked = payload.optBoolean("isLocked", false),
                 syncStatus = SyncStatus.SYNCED
             ),
             rev = rev
