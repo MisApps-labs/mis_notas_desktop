@@ -52,6 +52,13 @@ Clave = `PBKDF2-HMAC-SHA256(contraseña, salt, iterations, 256 bits)`.
 }
 ```
 
+Campos opcionales (solo aparecen cuando valen `true`; si faltan, son `false`):
+
+- `"isArchived": true`: nota archivada (fuera de las listas habituales).
+- `"isLocked": true`: nota bloqueada (no se muestra su contenido sin desbloquearla).
+
+Un cliente debe conservarlos al volver a subir la nota aunque no los use.
+
 Las imágenes se referencian en el Markdown como `![texto](attachment://<uuid>)`.
 
 ## Carpeta
