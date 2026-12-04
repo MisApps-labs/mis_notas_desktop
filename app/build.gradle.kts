@@ -14,7 +14,7 @@ plugins {
 }
 
 /** Versión de la app (instaladores y pantalla "Acerca de"). Formato MAJOR.MINOR.PATCH, MAJOR > 0. */
-val appVersion = "1.2.0"
+val appVersion = "1.2.1"
 
 kotlin {
     jvmToolchain(21)
@@ -120,6 +120,7 @@ sourceSets.main {
 // ---------------------------------------------------------------------------------------------
 // Empaquetado: ./gradlew packageDistributionForCurrentOS
 //   macOS → .dmg · Windows → .msi / .exe · Linux → .deb / .rpm
+//   (AppImage, .tar.gz y PKGBUILD de Arch: ./gradlew createDistributable && tools/linux-portable.sh)
 // Cada instalador se genera en su propio sistema (jpackage no compila de forma cruzada).
 // ---------------------------------------------------------------------------------------------
 compose.desktop {
