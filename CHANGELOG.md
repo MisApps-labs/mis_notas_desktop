@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [1.2.2] - 2026-12-28
+
+### Corregido
+- Al pegar la dirección de otro servidor junto a la que ya había en el campo se formaba un servidor inexistente y la conexión fallaba; ahora la sustituye. También se puede escribir solo el nombre del servidor, sin `https://`.
+
 ## [1.2.1] - 2026-12-04
 
 ### Añadido

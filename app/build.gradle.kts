@@ -14,7 +14,7 @@ plugins {
 }
 
 /** Versión de la app (instaladores y pantalla "Acerca de"). Formato MAJOR.MINOR.PATCH, MAJOR > 0. */
-val appVersion = "1.2.1"
+val appVersion = "1.2.2"
 
 kotlin {
     jvmToolchain(21)

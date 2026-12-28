@@ -116,6 +116,7 @@ import com.ferlagod.misnotas.R
 import com.ferlagod.misnotas.data.local.pref.AppSettings
 import com.ferlagod.misnotas.data.local.pref.AppSettingsState
 import com.ferlagod.misnotas.data.local.pref.NextcloudCredentials
+import com.ferlagod.misnotas.data.local.pref.ServerUrl
 import com.ferlagod.misnotas.data.local.pref.SortOrder
 import com.ferlagod.misnotas.data.local.pref.ThemeMode
 import com.ferlagod.misnotas.data.sync.SyncState
@@ -685,7 +686,7 @@ private fun NextcloudSection(
             Spacer(modifier = Modifier.height(16.dp))
             SettingsTextField(
                 value = serverUrl,
-                onValueChange = { serverUrl = it; errorMessage = null; successMessage = null },
+                onValueChange = { serverUrl = ServerUrl.replacePasted(serverUrl, it); errorMessage = null; successMessage = null },
                 placeholder = stringResource(R.string.server_hint),
                 leadingIcon = Icons.Rounded.Storage,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)

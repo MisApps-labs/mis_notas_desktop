@@ -169,7 +169,7 @@ fun LoginScreen(
 
                             StyledTextField(
                                 value = serverUrl,
-                                onValueChange = { serverUrl = it; errorMessage = null },
+                                onValueChange = { serverUrl = com.ferlagod.misnotas.data.local.pref.ServerUrl.replacePasted(serverUrl, it); errorMessage = null },
                                 placeholder = stringResource(R.string.server_hint),
                                 leadingIcon = Icons.Rounded.Storage,
                                 keyboardOptions = KeyboardOptions(

@@ -18,6 +18,7 @@ import com.ferlagod.misnotas.data.local.model.SyncStatus
 import com.ferlagod.misnotas.data.local.pref.AppSettings
 import com.ferlagod.misnotas.data.local.pref.AppSettingsState
 import com.ferlagod.misnotas.data.local.pref.NextcloudCredentials
+import com.ferlagod.misnotas.data.local.pref.ServerUrl
 import com.ferlagod.misnotas.data.local.pref.SortOrder
 import com.ferlagod.misnotas.data.local.pref.ThemeMode
 import com.ferlagod.misnotas.data.local.withTransaction
@@ -411,7 +412,7 @@ class MainViewModel : ViewModel() {
             onError(text(R.string.err_all_fields))
             return
         }
-        val url = serverUrl.trim()
+        val url = ServerUrl.withScheme(serverUrl)
         if (!url.startsWith("https://", ignoreCase = true)) {
             onError(text(R.string.err_https_required))
             return
