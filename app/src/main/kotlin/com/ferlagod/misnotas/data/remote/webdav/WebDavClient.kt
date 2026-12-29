@@ -7,6 +7,7 @@ package com.ferlagod.misnotas.data.remote.webdav
 import com.ferlagod.misnotas.platform.SystemTrust
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -65,6 +66,8 @@ class WebDavClient(
                 .readTimeout(60, TimeUnit.SECONDS)
                 .writeTimeout(60, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
+                // Conexiones abiertas para las transferencias en paralelo (con HTTP/2 basta una).
+                .connectionPool(ConnectionPool(8, 5, TimeUnit.MINUTES))
                 .sslSocketFactory(SystemTrust.socketFactory, SystemTrust.trustManager)
                 .build()
         }
@@ -194,6 +197,15 @@ class WebDavClient(
             if (response.code == 404 || !response.isSuccessful) return@withContext null
             parsePropfindResponse(response.body.string()).firstOrNull()?.etag
         }
+    }
+
+    /** Como [listRemoteFiles], pero crea la carpeta raíz si aún no existe. */
+    suspend fun listOrCreateRoot(): List<RemoteFileMeta> = try {
+        listRemoteFiles()
+    } catch (e: WebDavException) {
+        if (e.code != 404) throw e
+        ensureRootFolder()
+        listRemoteFiles()
     }
 
     /** Lista los ficheros (no directorios) del directorio raíz con PROPFIND Depth: 1. */

@@ -175,6 +175,10 @@ class VaultManager(private val prefs: AuthPreferences) {
         null
     }
 
+    /** Contenido de `keyinfo.json`, o `null` si no existe. */
+    suspend fun downloadKeyInfo(client: WebDavClient): String? =
+        client.downloadOrNull(KeyInfo.FILE_NAME)?.let { String(it, Charsets.UTF_8) }
+
     /**
      * Comprueba en cada sincronización que las claves locales siguen siendo las de la bóveda
      * remota y recoge los cambios de otros dispositivos (rotación de clave, cambio de contraseña).
@@ -182,8 +186,7 @@ class VaultManager(private val prefs: AuthPreferences) {
      * @return el llavero vigente (puede tener claves nuevas) y si se ha tenido que volver a crear
      *   `keyinfo.json` (el servidor puede haber perdido datos).
      */
-    suspend fun verifyRemoteKey(client: WebDavClient, ring: Keyring): Pair<Keyring, Boolean> {
-        val raw = client.downloadOrNull(KeyInfo.FILE_NAME)?.let { String(it, Charsets.UTF_8) }
+    suspend fun verifyRemoteKey(client: WebDavClient, ring: Keyring, raw: String?): Pair<Keyring, Boolean> {
         if (raw == null) return ring to restoreMissingKeyInfo(client, ring)
 
         if (KeyInfoV3.isV3(raw)) {
@@ -246,7 +249,7 @@ class VaultManager(private val prefs: AuthPreferences) {
             true
         } catch (_: WebDavPreconditionFailedException) {
             // Otro dispositivo lo restauró a la vez.
-            verifyRemoteKey(client, ring).second
+            verifyRemoteKey(client, ring, downloadKeyInfo(client)).second
         }
     }
 
