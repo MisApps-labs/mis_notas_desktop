@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.3.0] - 2026-12-29
 
 ### Añadido
 - Seleccionar y copiar texto en modo lectura arrastrando con el ratón (Ctrl/⌘ + C o clic derecho → Copiar), sin pasar a editar.
