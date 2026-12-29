@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- Seleccionar y copiar texto en modo lectura arrastrando con el ratón (Ctrl/⌘ + C o clic derecho → Copiar), sin pasar a editar.
+
+### Cambiado
+- Sincronización más rápida: las notas, carpetas y adjuntos se descargan y se suben varios a la vez, y comprobar que no hay cambios necesita menos peticiones. La fusión y la detección de conflictos no cambian; si el servidor se satura, se sigue de uno en uno.
+
 ## [1.2.2] - 2026-12-28
 
 ### Corregido

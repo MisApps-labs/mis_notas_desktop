@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -213,6 +215,7 @@ fun MarkdownReader(
     }
 
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides uriHandler) {
+    SelectionContainer {
     Column(modifier = Modifier.fillMaxWidth()) {
         for (block in blocks) {
             when (block) {
@@ -334,6 +337,7 @@ fun MarkdownReader(
         }
     }
     }
+    }
 }
 
 @Composable
@@ -420,12 +424,15 @@ private fun ListRow(marker: String, indent: Int, markerColor: Color, content: @C
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.Top
     ) {
-        Text(
-            text = marker,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-            color = markerColor,
-            modifier = Modifier.padding(end = 8.dp)
-        )
+        // Fuera de la selección: al copiar quedaría suelto en una línea propia.
+        DisableSelection {
+            Text(
+                text = marker,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                color = markerColor,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+        }
         content()
     }
 }
